@@ -126,7 +126,7 @@ Mendefinisikan property internal class Mobil dengan visibilitas private agar tid
 __construct()
 Menginisialisasi nilai awal ketiga property saat objek dibuat melalui operator new Mobil(...).
 
-[media/11.png]
+![deskripsi](media/11.png)
 
 gantiWarna() & tampilkanInfo()
 Merupakan method bervisibilitas public untuk memodifikasi nilai $this->warna dan menampilkan informasi objek secara aman.
@@ -134,7 +134,7 @@ Merupakan method bervisibilitas public untuk memodifikasi nilai $this->warna dan
 ### Latihan 1
 Mahasiswa
 
-[media/12.png]
+![deskripsi](media/12.png)
 
 - private string $nim, $nama, $programStudi
   Menyimpan atribut identitas mahasiswa secara terlindung di dalam class.
@@ -142,19 +142,19 @@ Mahasiswa
 - __construct()
   Menerima tiga argumen wajib saat instansiasi objek (new Mahasiswa(...)) dan mengisinya ke masing-masing property menggunakan referensi $this.
 
-[media/13.png]
+![deskripsi](media/13.png)
 
 ubahProgramStudi() & tampilkanData()
 Mengubah program studi pada satu instance objek tanpa memengaruhi instance objek Mahasiswa lainnya, sekaligus membuktikan sifat independensi antar-objek dalam OOP.
 
 Halaman Pengujian
 
-[media/14.png]
+![deskripsi](media/14.png)
 
 require_once ROOT_PATH . '/modules/oop/Mobil.php' dan Mahasiswa.php
 Memuat file definisi class dari folder modules/oop/ satu kali agar tidak terjadi galat cannot redeclare class.
 
-[media/15.png]
+![deskripsi](media/15.png)
 
 $mobilA & $mobilB serta $mhs1, $mhs2, $mhs3
 Membuktikan bahwa setiap objek hasil instansiasi new memiliki ruang memori dan status property tersendiri yang independen satu sama lain.
@@ -163,7 +163,7 @@ Membuktikan bahwa setiap objek hasil instansiasi new memiliki ruang memori dan s
 
 A. index.php
 
-[media/16.png]
+![deskripsi](media/16.png)
 
 - require_once ROOT_PATH . '/modules/oop/Database.php' dan Form.php
   Menggantikan pemuatan koneksi prosedural lama dengan class library OOP di folder modules/oop/, sehingga seluruh modul di bawah index.php dapat langsung menginstansiasi new Database() dan new Form()
@@ -173,7 +173,7 @@ A. index.php
 
 B. dashboard.php
 
-[media/17.png]
+![deskripsi](media/17.png)
 
 - $db = new Database(); dan $db->query(...)
   Mengganti variabel prosedural $conn dengan pemanggilan method OOP dari objek $db serta membaca hasil baris menggunakan gaya objek $qCount->fetch_assoc()
@@ -182,27 +182,27 @@ C. Pembaharuan folder views
 
 a. header.php
 
-[media/18.png]
+![deskripsi](media/18.png)
 
 Menambahkan menu baru yang dipakai untuk menyimpan latihan 1,2, dan 3
 
 Hasil:
 
-[media/19.png]
+![deskripsi](media/19.png)
 
 b. footer.php
 
-[media/20.png]
+![deskripsi](media/20.png)
 
 Memperbaharui tulisan footer dengan mempertahankan date (year)
 
 Hasil:
 
-[media/21.png]
+![deskripsi](media/21.png)
 
 c. style.css
 
-[media/22.png]
+![deskripsi](media/22.png)
 
 - .input input[type="date"] & .input input[type="file"]
   Menyamakan tampilan kolom tanggal dan unggah berkas dengan input teks agar konsisten dengan variabel warna tema --border dan –surface
@@ -215,23 +215,23 @@ Pengembangan Class Form Dinamis
 
 A. Form.php
 
-[media/23.png]
+![deskripsi](media/23.png)
 
 Dukungan date & required pada Form.php
 Array $allowed menyertakan tipe date, sementara parameter $required = true otomatis menyisipkan atribut HTML required pada elemen input saat displayForm() dijalankan.
 
-[media/24.png]
+![deskripsi](media/24.png)
 
-[media/25.png]
+![deskripsi](media/25.png)
 
 Nilai Default & checkbox Multi-Nilai
 Parameter $value mengisi nilai bawaan pada select ('Islam'), textarea ('Cikarang Pusat...'), dan date ('2003-05-15'). Pada tipe checkbox, atribut name diberi akhiran [] (name="hobi[]") agar browser dapat mengirim banyak pilihan sekaligus dalam bentuk array PHP.
 
 B. latihan.php
 
-[media/26.png]
+![deskripsi](media/26.png)
 
-[media/27.png]
+![deskripsi](media/27.png)
 
 - Dukungan date & required pada Form.php
   Array $allowed menyertakan tipe date, sementara parameter $required = true otomatis menyisipkan atribut HTML required pada elemen input saat displayForm() dijalankan.
@@ -244,23 +244,23 @@ Class Database & Prepared Statement
 
 A. database.php
 
-[media/28.png]
+![deskripsi](media/28.png)
 
 B. Database.php
 
-[media/29.png]
+![deskripsi](media/29.png)
 
 Koneksi via Constructor (__construct)
 Saat $db = new Database() dipanggil, constructor memuat kredensial dari config/database.php yang terhubung ke database latihan1 dan melempar RuntimeException apabila koneksi gagal.
 
-[media/30.png]
+![deskripsi](media/30.png)
 
 Operasi getAllUsers(), insertUser(), dan deleteUser()
 Ketiga method membungkus operasi pembacaan, penambahan, dan penghapusan data pada tabel users menggunakan $this->conn->prepare() dan bind_param().
 
 C. latihan.php
 
-[media/31.png]
+![deskripsi](media/31.png)
 
 - Deteksi & Sanitasi Parameter ID (isset($_GET['delete_user']) & (int))
   Memeriksa keberadaan parameter delete_user pada URL saat tombol hapus diklik, lalu mengonversi nilainya menjadi tipe bilangan bulat (int) agar hanya ID angka valid yang diteruskan ke database.
@@ -271,7 +271,7 @@ C. latihan.php
 - Notifikasi & Pola PRG (setFlash() & header())
   Menyimpan pesan konfirmasi sukses atau gagal ke dalam $_SESSION, lalu mengalihkan halaman kembali ke rute oop diikuti exit; agar aksi penghapusan tidak tereksekusi ulang ketika browser di-refresh.
 
-[media/32.png]
+![deskripsi](media/32.png)
 
 - Filter Metode & Identitas Form ($_SERVER['REQUEST_METHOD'] === 'POST' & form_type === 'user_db')
   Memastikan blok pemrosesan hanya berjalan ketika formulir simpan user dikirim melalui metode POST, sehingga tidak tertukar dengan pengiriman data milik form Latihan 2 di halaman yang sama.
@@ -286,53 +286,53 @@ C. latihan.php
 
 A. modules/barang/list.php
 
-[media/33.png]
+![deskripsi](media/33.png)
 
 $db = new Database(); dan $barang = $db->getAll('data_barang', 'id_barang DESC');
 Mengambil seluruh baris data barang terurut dari ID terbaru dalam bentuk array asosiatif tanpa menulis kueri SQL mentah di file tampilan.
 
-[media/34.png]
+![deskripsi](media/34.png)
 
 foreach ($barang as $row)
 Melakukan perulangan array hasil method getAll() serta tetap memanfaatkan helper ringkasTeks(), formatRupiah(), dan hitungDiskon().
 
 B. modules/barang/add.php
 
-[media/35.png]
+![deskripsi](media/35.png)
 
 $db->insert('data_barang', [...])
 Menyimpan data barang baru melalui prepared statement tanpa perlu melakukan mysqli_real_escape_string() secara manual karena seluruh nilai dikirim sebagai parameter terikat.
 
-[media/36.png]
+![deskripsi](media/36.png)
 
 $form = new Form('barang/add', 'Simpan', 'barang', 'Batal') & $form->displayForm()
 Membangun dan menampilkan seluruh elemen input tambah barang secara dinamis menggunakan class Form.
 
 C. modules/barang/edit.php
 
-[media/37.png]
+![deskripsi](media/37.png)
 
 $data = $db->getById('data_barang', 'id_barang', $id);
 Mengambil satu rekaman data lama secara aman menggunakan prepared statement berdasarkan id_barang dari clean URL.
 
-[media/38.png]
+![deskripsi](media/38.png)
 
 $form->addField(..., $data['nama'], ...) dan $form->addHidden('id', ...)
 Mengisi nilai awal setiap field formulir ubah data langsung melalui argumen $value pada objek Form serta menyisipkan input tersembunyi id.
 
-[media/39.png]
+![deskripsi](media/39.png)
 
 $db->update('data_barang', $updateData, 'id_barang', $id)
 Memperbarui kolom yang berubah (termasuk kolom gambar hanya apabila pengguna mengunggah berkas gambar baru).
 
 D. modules/barang/delete.php
 
-[media/40.png]
+![deskripsi](media/40.png)
 
 $row = $db->getById('data_barang', 'id_barang', $id);
 Mengambil nama file gambar lama terlebih dahulu sebelum rekaman dihapus dari database agar file fisik pada assets/gambar/ ikut dibersihkan dengan unlink().
 
-[media/41.png]
+![deskripsi](media/41.png)
 
 $db->delete('data_barang', 'id_barang', $id)
 Menghapus baris data dari tabel data_barang secara aman menggunakan prepared statement dan mengembalikan true apabila baris benar-benar terhapus.
@@ -341,15 +341,15 @@ Menghapus baris data dari tabel data_barang secara aman menggunakan prepared sta
 
 1. Pengujian Navigasi dan Pembatasan Akses
 
-[media/42.png]
+![deskripsi](media/42.png)
 
 Tidak ada tampilan url index.php pada home, data barang, latihan OOP, profil, kontak.
 
-[media/43.png]
+![deskripsi](media/43.png)
 
 Jika mengakses http://localhost/Lab10Web/barang tanpa login, maka akan muncul notifikasi yang kemudian diarahkan ke http://localhost/Lab10Web/login
 
-[media/44.png]
+![deskripsi](media/44.png)
 
 Setelah login, maka akan masuk ke http://localhost/Lab10Web/barang
 
@@ -357,47 +357,41 @@ Setelah login, maka akan masuk ke http://localhost/Lab10Web/barang
 
 a. Read
 
-[media/45.png]
-
+![deskripsi](media/45.png)
 gambar, nama barang, kategori, promo, harga jual, harga beli, stok, dan aksi dapat dilihat dengan normal.
 
 b. Create
 
-[media/46.png]
-
+![deskripsi](media/46.png)
 Bisa menambahkan gambar, nama, kategori, harga jual, harga harga promo, harga beli, stok, dan aksi.
 
 c. Update
 
-[media/47.png]
-
+![deskripsi](media/47.png)
 Tampilan berubah sesuai kemauan.
 
 d. Delete
 
-[media/48.png]
-
+![deskripsi](media/48.png)
 Axioo Hype 7 dapat terhapus dan ada notifikasi pada bagian atas.
 
 3. Pengujian Halaman Tidak Ditemukan
 
-[media/49.png]
-
+![deskripsi](media/49.png)
 saat memasukkan http://localhost/Lab10Web/index menampilkan Halaman Tidak Ditemukan.
 
 ### Pengayaan
 
 Sebelum mengerjakan, buat table baru terlebih dahulu
 
-[media/50.png]
-
+![deskripsi](media/50.png)
 Hasil:
 
-[media/51.png]
+![deskripsi](media/51.png)
 
 A. Pengembangan class
 
-[media/52.png]
+![deskripsi](media/52.png)
 
 buat file modules/oop/Produk.php
 
@@ -410,7 +404,8 @@ buat file modules/oop/Produk.php
 - Mutator Method (ubahHarga() dan tambahStok())
   Bertindak sebagai gerbang terkontrol untuk memodifikasi property internal. Operator penugasan gabungan $this->stok += $jumlah menambahkan jumlah stok baru ke stok yang sudah ada, dengan syarat $jumlah > 0.
 
-[media/53.png]
+![deskripsi](media/53.png)
+
 
 Accessor Method (tampilkanInfo(): array)
 Mengembalikan informasi objek dalam bentuk array asosiatif dan memformat nominal $this->harga ke format ribuan Rupiah menggunakan number_format().
@@ -418,12 +413,12 @@ Mengembalikan informasi objek dalam bentuk array asosiatif dan memformat nominal
 B. Pengayaan C (Database)
 Perbarui modules/oop/Database.php
 
-[media/54.png]
+![deskripsi](media/54.png)
 
 Pembaruan Array Whitelist ($allowedTables & $allowedColumns)
 Method validateIdentifier() di dalam Database.php memeriksa setiap nama tabel dan kolom sebelum kueri dijalankan. Penambahan 'artikel' dan 'kategori' ke daftar whitelist mengizinkan kedua tabel tersebut diproses oleh method generik getAll(), getById(), insert(), update(), dan delete().
 
-[media/55.png]
+![deskripsi](media/55.png)
 
 getAllArtikel(): array
 Mengambil seluruh rekaman dari tabel artikel dengan memanggil $this->getAll('artikel', 'id DESC'). Hasilnya dikembalikan dalam bentuk array asosiatif yang sudah terurut dari id terbaru ke terlama.
@@ -436,15 +431,15 @@ Bagian C ada di database CRUD Artikel
 
 Pengayaan A
 
-[media/56.png]
+![deskripsi](media/56.png)
 
-[media/57.png]
+![deskripsi](media/57.png)
 
 Instansiasi $produk1, $produk2, dan pemanggilan method
 
 Pengayaan B (Form Artikel dan Validasi)
 
-[media/58.png]
+![deskripsi](media/58.png)
 
 - $errorArtikel = '';
   Menyiapkan variabel string kosong untuk menampung pesan kesalahan apabila validasi server-side gagal.
@@ -455,14 +450,14 @@ Pengayaan B (Form Artikel dan Validasi)
 - $oldArtikel = [ ... ];
   Array asosiatif yang menyimpan nilai bawaan (default) untuk setiap kolom formulir (judul, kategori, status, tag, dan isi). Pada bagian validasi POST, array ini akan ditimpa ulang oleh input pengguna agar data yang sudah diketik tidak hilang ketika terjadi kesalahan validasi (sticky form).
 
-[media/59.png]
+![deskripsi](media/59.png)
 
 - Instansiasi Objek (new Form(...))
   Membuat objek $formArtikel yang mengarahkan aksi pengiriman (submit) ke rute 'pengayaan' dengan label tombol dinamis ($labelTombol) serta tautan pembatalan ($urlBatal) saat mode ubah data aktif.
 
 Pengayaan C (database CRUD Artikel)
 
-[media/60.png]
+![deskripsi](media/60.png)
 
 - Deteksi & Sanitasi Parameter (isset($_GET['delete_artikel']) & (int))
   Memeriksa apakah parameter delete_artikel dikirim melalui URL ketika tombol Hapus diklik, lalu mengonversi nilainya menjadi bilangan bulat (int) agar input selain angka tidak diproses.
@@ -473,7 +468,7 @@ Pengayaan C (database CRUD Artikel)
 - Notifikasi Umpan Balik (setFlash(...))
   Menyimpan pesan konfirmasi sukses ('success') ke dalam $_SESSION apabila baris di database benar-benar terhapus, atau pesan kesalahan ('error') apabila proses gagal.
 
-[media/61.png]
+![deskripsi](media/61.png)
 
 - Kondisi Pembaruan Data ($db->updateArtikel($postId, $payload))
   Jika $postId > 0 (pengguna sedang berada dalam mode ubah data), objek $db memanggil method updateArtikel() untuk memperbarui kolom artikel pada baris dengan ID yang sesuai.
@@ -483,36 +478,36 @@ Membuat folder baru pada modules dengan path modules/kategori/index.php, tambah.
 
 1. index.php
 
-[media/62.png]
+![deskripsi](media/62.png)
 
 $db->getAll('kategori', 'id DESC')
 Mengambil seluruh rekaman dari tabel kategori secara terurut dari ID terbesar ke terkecil dalam bentuk array asosiatif.
 
-[media/63.png]
+![deskripsi](media/63.png)
 
 foreach ($kategori as $row)
 Melakukan perulangan untuk merender setiap baris data ke elemen `<tr>` dan `<td>`, serta menyisipkan ID ke tautan clean URL kategori/ubah/{id} yang output-nya dilindungi fungsi escaping e().
 
 2. tambah.php
 
-[media/64.png]
+![deskripsi](media/64.png)
 
 - Validasi & Penyimpanan ($db->insert('kategori', ...))
   Memeriksa apakah tombol submit telah ditekan, memastikan $namaKategori tidak kosong setelah dibersihkan dengan trim(), lalu menyisipkan data ke tabel kategori menggunakan prepared statement dan mengalihkan halaman ke daftar kategori melalui pola Post-Redirect-Get (PRG).
 
-[media/65.png]
+![deskripsi](media/65.png)
 
 - Instansiasi Form (new Form(...))
   Membangun formulir tambah kategori secara dinamis dengan method chaining addField() untuk kolom nama_kategori (required = true) dan keterangan (textarea).
 
 3. ubah.php
 
-[media/66.png]
+![deskripsi](media/66.png)
 
 - Pengambilan Data Lama ($db->getById('kategori', 'id', $id))
   Membaca parameter $_GET['id'] yang dipetakan oleh router index.php dari URL bertingkat (misalnya kategori/ubah/1), lalu mengambil satu baris data lama. Jika data tidak ditemukan (!$data), sistem langsung mengembalikan pengguna ke /kategori dengan pesan galat.
 
-[media/67.png]
+![deskripsi](media/67.png)
 
 - Instansiasi Objek Form ($form = new Form(...))
   Membuat instance baru dari class Form dengan empat parameter konfigurasi: 'kategori/ubah' sebagai rute tujuan POST (action), 'Simpan' sebagai teks tombol submit, 'kategori' sebagai rute pengalihan saat dibatalkan, dan 'Batal' sebagai label tombol batal.
@@ -527,11 +522,11 @@ E. Pengayaan D Whitelist Router (index.php) dan Menu Navigasi (view/header.php)
 
 A. index.php
 
-[media/68.png]
+![deskripsi](media/68.png)
 
 Menambahkan routes baru
 
-[media/69.png]
+![deskripsi](media/69.png)
 
 Menambah segment baru
 
@@ -539,85 +534,85 @@ Menambah segment baru
 
 A. Penambahan Side Bar
 
-[media/70.png]
+![deskripsi](media/70.png)
 
 B. Home
 
-[media/71.png]
+![deskripsi](media/71.png)
 
 Fitur Kelola Data Barang akan berpindah ke Data Barang saat diklik
 Uji Latihan OOP akan berpindah ke Latihan OOP
 
 C. Data Barang
 
-[media/72.png]
+![deskripsi](media/72.png)
 
 Fitur Tambah Barang
 
-[media/73.png]
+![deskripsi](media/73.png)
 
 Jika gagal menambah barang
 
-[media/74.png]
+![deskripsi](media/74.png)
 
 Jika berhasil menambah barang
 ada notifikasi berhasil dan data barang langsung terupdate
 
-[media/75.png]
+![deskripsi](media/75.png)
 
 Fitur Ubah
 
-[media/76.png]
+![deskripsi](media/76.png)
 
 Fitur Hapus
 ada notifikasi terhapus dan barang sudah hilang pada data barang
 
-[media/77.png]
+![deskripsi](media/77.png)
 
 D. Kategori
 
-[media/78.png]
+![deskripsi](media/78.png)
 
 Ubah
 adanya notifikasi saat berubah
 
-[media/79.png]
+![deskripsi](media/79.png)
 
 E. OOP
 
-[media/80.png]
+![deskripsi](media/80.png)
 
 Scroll ke bawah untuk latihan 2
 
-[media/81.png]
+![deskripsi](media/81.png)
 
 Hasil:
 
-[media/82.png]
+![deskripsi](media/82.png)
 
 Scroll kembali untuk latihan 3
 
-[media/83.png]
+![deskripsi](media/83.png)
 
 Hasil: jika tidak sesuai format email
 
-[media/84.png]
+![deskripsi](media/84.png)
 
 Hasil: jika sesuai format
 
-[media/85.png]
+![deskripsi](media/85.png)
 
 F. Pengayaan
 
-[media/86.png]
+![deskripsi](media/86.png)
 
 Scroll ke bawah
 
-[media/87.png]
+![deskripsi](media/87.png)
 
 Hasil: jika menyimpan artikel
 
-[media/88.png]
+![deskripsi](media/88.png)
 
 G. Untuk Profil dan Kontak Tidak ada Perubahan
 
