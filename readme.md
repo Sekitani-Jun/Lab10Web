@@ -70,22 +70,22 @@ Lab10Web/
 
 Tidak memakai dua database, hanya menambahkan table pada database latihan1 dengan menggunakan IF NOT EXISTS untuk mencegah timpa table.
 
-!(media/1.png)
+![deskripsi](media/1.png)
 
 CREATE TABLE IF NOT EXISTS users: Membuat tabel users langsung di dalam database aktif (latihan1) tanpa perintah CREATE DATABASE atau USE, sehingga mencegah galat duplikasi apabila tabel sudah ada.
 
 Hasil:
 
-[media/2.png]
+![deskripsi](media/2.png)
 
-[media/3.png]
+![deskripsi](media/3.png)
 
 - return [ ... ];: Mengembalikan array asosiatif berisi kredensial koneksi MySQL
 - Pemisahan file konfigurasi ini memisahkan kredensial server dari logika class Database, sehingga perubahan konfigurasi database cukup dilakukan pada satu file tanpa mengubah kode class.
 
-[media/4.png]
+![deskripsi](media/4.png)
 
-[media/5.png]
+![deskripsi](media/5.png)
 
 - protected mysqli $conn;
   Menyimpan instance objek koneksi MySQLi dengan visibilitas protected agar hanya dapat diakses oleh class Database dan turunannya.
@@ -99,29 +99,29 @@ Hasil:
 - getAll(), getById(), insert(), update(), delete()
   Merangkum seluruh operasi CRUD menggunakan $this->conn->prepare() dan bind_param() sehingga input pengguna terpisah dari struktur perintah SQL dan aman dari serangan SQL Injection.
 
-[media/6.png]
+![deskripsi](media/6.png)
 
 private array $fields = [] dan private array $hiddenFields = []
 Menyimpan daftar definisi input formulir secara terenkapsulasi di dalam objek Form.
 
-[media/7.png]
+![deskripsi](media/7.png)
 
 addField()
 Mendaftarkan konfigurasi field ke array $this->fields, mendukung tipe text, textarea, select, radio, checkbox, password, number, date, dan file, lengkap dengan dukungan nilai bawaan ($value), atribut wajib ($required), dan catatan kecil ($hint).
 
-[media/8.png]
+![deskripsi](media/8.png)
 
 displayForm()
 Melakukan iterasi pada $this->fields dan merender elemen `<form>` beserta tombol submit serta tombol batal sesuai struktur CSS aplikasi.
 
 Praktik 2.2 Mobil
 
-[media/9.png]
+![deskripsi](media/9.png)
 
 private string $warna, $merk dan private int $harga
 Mendefinisikan property internal class Mobil dengan visibilitas private agar tidak dapat diubah sembarangan dari luar class.
 
-[media/10.png]
+![deskripsi](media/10.png)
 
 __construct()
 Menginisialisasi nilai awal ketiga property saat objek dibuat melalui operator new Mobil(...).
