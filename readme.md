@@ -70,7 +70,7 @@ Lab10Web/
 
 Tidak memakai dua database, hanya menambahkan table pada database latihan1 dengan menggunakan IF NOT EXISTS untuk mencegah timpa table.
 
-[media/1.png]
+!(media/1.png)
 
 CREATE TABLE IF NOT EXISTS users: Membuat tabel users langsung di dalam database aktif (latihan1) tanpa perintah CREATE DATABASE atau USE, sehingga mencegah galat duplikasi apabila tabel sudah ada.
 
