@@ -9,10 +9,11 @@ $host     = $_SERVER['HTTP_HOST'];
 $baseDir  = rtrim(dirname($_SERVER['SCRIPT_NAME']), '/\\');
 define('BASE_URL', $protocol . $host . $baseDir . '/');
 
-// Memuat helper dan Class Library OOP dari folder modules/oop/
+// Memuat helper dan Class Library OOP (Auth.php wajib dimuat sebelum sidebar.php)
 require_once ROOT_PATH . '/helpers/functions.php';
 require_once ROOT_PATH . '/modules/oop/Database.php';
 require_once ROOT_PATH . '/modules/oop/Form.php';
+require_once ROOT_PATH . '/modules/oop/Auth.php';
 
 // Whitelist rute yang diizinkan (Route => File Target)
 $routes = [
@@ -20,14 +21,29 @@ $routes = [
     'dashboard'       => 'views/dashboard.php',
     'profil'          => 'views/profil.php',
     'kontak'          => 'views/kontak.php',
-    'login'           => 'views/login.php',
-    'logout'          => 'views/logout.php',
+
+    // Modul Autentikasi & Dashboard Auth
+    'auth'            => 'modules/auth/indexAuth.php',
+    'auth/dashboard'  => 'modules/auth/indexAuth.php',
+    'login'           => 'modules/auth/login.php',
+    'auth/login'      => 'modules/auth/login.php',
+    'register'        => 'modules/auth/register.php',
+    'auth/register'   => 'modules/auth/register.php',
+    'logout'          => 'modules/auth/logout.php',
+    'auth/logout'     => 'modules/auth/logout.php',
+    'admin/kelola'    => 'modules/auth/admin_kelola.php',
+
+    // Modul OOP & Pengayaan
     'oop'             => 'modules/oop/latihan.php',
     'pengayaan'       => 'modules/oop/pengayaan.php',
+
+    // Modul Kategori
     'kategori'        => 'modules/kategori/index.php',
     'kategori/index'  => 'modules/kategori/index.php',
     'kategori/tambah' => 'modules/kategori/tambah.php',
     'kategori/ubah'   => 'modules/kategori/ubah.php',
+
+    // Modul Barang
     'barang'          => 'modules/barang/list.php',
     'barang/list'     => 'modules/barang/list.php',
     'barang/add'      => 'modules/barang/add.php',
@@ -35,13 +51,18 @@ $routes = [
     'barang/delete'   => 'modules/barang/delete.php',
 ];
 
-// Rute modul yang hanya dapat diakses setelah pengguna login
+// Rute yang hanya dapat diakses setelah pengguna login
 $protectedRoutes = [
+    'auth',
+    'auth/dashboard',
+    'admin/kelola',
     'barang',
     'barang/list',
     'barang/add',
     'barang/edit',
     'barang/delete',
+    'kategori/tambah',
+    'kategori/ubah',
 ];
 
 // Parsing parameter URL dari .htaccess tanpa menggunakannya langsung sebagai path file
@@ -52,7 +73,6 @@ if (empty($segments)) {
     $routeKey = 'home';
 } elseif (count($segments) >= 2) {
     $routeKey = $segments[0] . '/' . $segments[1];
-    // Mendukung parameter ID pada clean URL, misalnya: kategori/ubah/1 atau barang/edit/5
     if (isset($segments[2]) && !isset($_GET['id'])) {
         $_GET['id'] = $segments[2];
     }
@@ -61,10 +81,8 @@ if (empty($segments)) {
 }
 
 // Pembatasan akses untuk modul terproteksi
-if (in_array($routeKey, $protectedRoutes, true) && !isLoggedIn()) {
-    setFlash('error', 'Akses dibatasi! Silakan login terlebih dahulu untuk membuka modul Data Barang.');
-    header('Location: ' . base_url('login'));
-    exit;
+if (in_array($routeKey, $protectedRoutes, true)) {
+    Auth::requireLogin();
 }
 
 // Validasi rute terhadap whitelist
@@ -83,5 +101,4 @@ require_once ROOT_PATH . '/views/sidebar.php';
 require_once $targetFile;
 require_once ROOT_PATH . '/views/footer.php';
 
-ob_end_flush();
 ob_end_flush();

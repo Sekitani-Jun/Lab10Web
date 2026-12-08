@@ -1,59 +1,62 @@
-# A. Identitas dan Capaian Praktikum
+## A.Identitas dan Capaian Praktikum
 
-| | |
-| :--- | :--- |
-| Nama | Jumari |
-| NIM | 312510077 |
-| Kelas | I252A |
+|             |                 |
+| ----------- | --------------- |
+| Nama        | Jumari          |
+| NIM         | 312510077       |
+| Kelas       | I252A           |
 | Mata Kuliah | Pemrograman Web |
-| Nomor Modul | 10 |
-| Topik | PHP OOP dan Framework Modular |
+| Nomor Modul | 11              |
+| Topik       | Session Login   |
 
 Tujuan:
 
-Memahami konsep dasar OOP pada PHP serta hubungan class, object, property, method, constructor, dan visibility. Membuat class dan object menggunakan operator new serta menerapkan method. Membuat class library yang dapat digunakan kembali, khususnya Form dan Database. Menggunakan Form untuk menghasilkan field text, password, textarea, select, radio, dan checkbox. Mengelola koneksi dan operasi database melalui class Database. Menyusun aplikasi dengan direktori class, module, template, dan konfigurasi. Menerapkan front controller, routing, halaman 404, dan URL rewrite melalui .htaccess.
+- Memahami autentikasi, otorisasi, session, dan cookie.
+- Mengembangkan registrasi pengguna dengan password hash.
+- Mengimplementasikan login, logout, dan verifikasi password.
+- Mengelola session PHP dan membatasi akses route berdasarkan status login/role.
+- Mengintegrasikan fitur autentikasi dengan Database, router, module, dan template Praktikum 10.
 
-Kebutuhan Perangkat:
-
-- Web Server: Apache HTTP Server 2.4+ (melalui Laragon, XAMPP, atau WAMP) dengan modul mod_rewrite aktif.
-- PHP: PHP versi 8.0 atau lebih baru dengan ekstensi mysqli dan mbstring aktif.
-- Database Server: MySQL 8.0+ (menggunakan database latihan1 dan tabel data_barang).
-- Web Browser: Google Chrome, Mozilla Firefox, atau Microsoft Edge versi terbaru.
-- Code Editor: Visual Studio Code atau editor teks sejenis.
-
-# B. Praktikum
+## B. Praktikum
 
 ```text
-Lab10Web/
+Lab11Web/
 ├── .htaccess
-├── index.php                  #Whitelist rute kategori & pengayaan + render sidebar.php
+├── index.php                  # Front controller, session_start(), whitelist rute auth & proteksi akses
 ├── config/
 │   └── database.php
 ├── helpers/
-│   └── functions.php
+│   └── functions.php          # Sinkronisasi isLoggedIn() dengan Auth::check()
 ├── views/
-│   ├── header.php             #Topbar & pembuka wadah .layout-body
-│   ├── sidebar.php            #Template navigasi vertikal (menu Kategori & Pengayaan)
-│   ├── footer.php             #Penutup .main, .layout-body, dan .container
+│   ├── header.php             # Topbar & pembuka wadah .layout-body
+│   ├── sidebar.php            # Navigasi dinamis sesuai status login & role (Auth::check / Auth::role)
+│   ├── footer.php             # Penutup .main, .layout-body, dan .container
 │   ├── dashboard.php
 │   ├── profil.php
 │   ├── kontak.php
-│   ├── login.php
-│   ├── logout.php
+│   ├── login.php              # (Legacy — digantikan oleh modules/auth/login.php)
+│   ├── logout.php             # (Legacy — digantikan oleh modules/auth/logout.php)
 │   └── 404.php
 ├── modules/
+│   ├── auth/                  # Modul Autentikasi & RBAC (Baru)
+│   │   ├── indexAuth.php      # Dashboard autentikasi terproteksi (menampilkan info sesi aktif)
+│   │   ├── login.php          # Form & proses login (password_verify)
+│   │   ├── register.php       # Form & proses registrasi akun baru (password_hash)
+│   │   ├── logout.php         # Hapus data session & cookie session
+│   │   └── admin_kelola.php   # Halaman khusus role admin (Auth::requireRole)
 │   ├── oop/
-│   │   ├── Database.php       #Whitelist & CRUD Prepared Statement (artikel & kategori)
+│   │   ├── Auth.php           # Class Auth (login, logout, check, user, role, requireRole) (Baru)
+│   │   ├── Database.php       # Diperluas dengan findUserByEmail() & registerUser()
 │   │   ├── Form.php
 │   │   ├── Mobil.php
 │   │   ├── Mahasiswa.php
-│   │   ├── Produk.php         #Pengayaan A: Class Produk
+│   │   ├── Produk.php
 │   │   ├── latihan.php
-│   │   └── pengayaan.php      #Pengayaan A, B & C: Uji Produk, Form Validasi & CRUD Artikel
-│   ├── kategori/              #Pengayaan D: Modul CRUD Kategori
-│   │   ├── index.php          #Daftar data kategori & proses hapus
-│   │   ├── tambah.php         #Tambah data kategori baru
-│   │   └── ubah.php           #Ubah data kategori
+│   │   └── pengayaan.php
+│   ├── kategori/
+│   │   ├── index.php
+│   │   ├── tambah.php
+│   │   └── ubah.php
 │   └── barang/
 │       ├── list.php
 │       ├── add.php
@@ -61,642 +64,252 @@ Lab10Web/
 │       └── delete.php
 └── assets/
     ├── css/
-    │   └── style.css          #Perbaikan selector (*) & layout .layout-body / .sidebar
+    │   └── style.css
     └── gambar/
         ├── hp_samsung.jpg
         ├── hp_xiaomi.jpg
         └── hp_oppo.jpg
 ```
 
-Tidak memakai dua database, hanya menambahkan table pada database latihan1 dengan menggunakan IF NOT EXISTS untuk mencegah timpa table.
+### 1. Persiapkan database
 
-![deskripsi](media/1.png)
+Tambahkan password_hash dan role pada tabel latihan1/users
 
-CREATE TABLE IF NOT EXISTS users: Membuat tabel users langsung di dalam database aktif (latihan1) tanpa perintah CREATE DATABASE atau USE, sehingga mencegah galat duplikasi apabila tabel sudah ada.
-
-Hasil:
-
-![deskripsi](media/2.png)
-
-![deskripsi](media/3.png)
-
-- return [ ... ];: Mengembalikan array asosiatif berisi kredensial koneksi MySQL
-- Pemisahan file konfigurasi ini memisahkan kredensial server dari logika class Database, sehingga perubahan konfigurasi database cukup dilakukan pada satu file tanpa mengubah kode class.
-
-![deskripsi](media/4.png)
-
-![deskripsi](media/5.png)
-
-- protected mysqli $conn;
-  Menyimpan instance objek koneksi MySQLi dengan visibilitas protected agar hanya dapat diakses oleh class Database dan turunannya.
-
-- __construct()
-  Dijalankan otomatis saat new Database() dipanggil. Method ini memuat array konfigurasi dari config/database.php, membuka koneksi mysqli, mengecek galat koneksi, serta menetapkan encoding utf8mb4.
-
-- validateIdentifier()
-  Memastikan nama tabel dan kolom berada dalam daftar putih (whitelist), karena prepared statement hanya mengamankan nilai parameter dan tidak dapat mengikat nama identifier SQL.
-
-- getAll(), getById(), insert(), update(), delete()
-  Merangkum seluruh operasi CRUD menggunakan $this->conn->prepare() dan bind_param() sehingga input pengguna terpisah dari struktur perintah SQL dan aman dari serangan SQL Injection.
-
-![deskripsi](media/6.png)
-
-private array $fields = [] dan private array $hiddenFields = []
-Menyimpan daftar definisi input formulir secara terenkapsulasi di dalam objek Form.
-
-![deskripsi](media/7.png)
-
-addField()
-Mendaftarkan konfigurasi field ke array $this->fields, mendukung tipe text, textarea, select, radio, checkbox, password, number, date, dan file, lengkap dengan dukungan nilai bawaan ($value), atribut wajib ($required), dan catatan kecil ($hint).
-
-![deskripsi](media/8.png)
-
-displayForm()
-Melakukan iterasi pada $this->fields dan merender elemen `<form>` beserta tombol submit serta tombol batal sesuai struktur CSS aplikasi.
-
-Praktik 2.2 Mobil
-
-![deskripsi](media/9.png)
-
-private string $warna, $merk dan private int $harga
-Mendefinisikan property internal class Mobil dengan visibilitas private agar tidak dapat diubah sembarangan dari luar class.
-
-![deskripsi](media/10.png)
-
-__construct()
-Menginisialisasi nilai awal ketiga property saat objek dibuat melalui operator new Mobil(...).
-
-![deskripsi](media/11.png)
-
-gantiWarna() & tampilkanInfo()
-Merupakan method bervisibilitas public untuk memodifikasi nilai $this->warna dan menampilkan informasi objek secara aman.
-
-### Latihan 1
-Mahasiswa
-
-![deskripsi](media/12.png)
-
-- private string $nim, $nama, $programStudi
-  Menyimpan atribut identitas mahasiswa secara terlindung di dalam class.
-
-- __construct()
-  Menerima tiga argumen wajib saat instansiasi objek (new Mahasiswa(...)) dan mengisinya ke masing-masing property menggunakan referensi $this.
-
-![deskripsi](media/13.png)
-
-ubahProgramStudi() & tampilkanData()
-Mengubah program studi pada satu instance objek tanpa memengaruhi instance objek Mahasiswa lainnya, sekaligus membuktikan sifat independensi antar-objek dalam OOP.
-
-Halaman Pengujian
-
-![deskripsi](media/14.png)
-
-require_once ROOT_PATH . '/modules/oop/Mobil.php' dan Mahasiswa.php
-Memuat file definisi class dari folder modules/oop/ satu kali agar tidak terjadi galat cannot redeclare class.
-
-![deskripsi](media/15.png)
-
-$mobilA & $mobilB serta $mhs1, $mhs2, $mhs3
-Membuktikan bahwa setiap objek hasil instansiasi new memiliki ruang memori dan status property tersendiri yang independen satu sama lain.
-
-### Front Controller, Template, dan CSS
-
-A. index.php
-
-![deskripsi](media/16.png)
-
-- require_once ROOT_PATH . '/modules/oop/Database.php' dan Form.php
-  Menggantikan pemuatan koneksi prosedural lama dengan class library OOP di folder modules/oop/, sehingga seluruh modul di bawah index.php dapat langsung menginstansiasi new Database() dan new Form()
-
-- 'oop' => 'modules/oop/latihan.php'
-  Mendaftarkan rute oop ke dalam array whitelist $routes agar halaman demonstrasi Latihan 1–3 dapat diakses dengan clean URL.
-
-B. dashboard.php
-
-![deskripsi](media/17.png)
-
-- $db = new Database(); dan $db->query(...)
-  Mengganti variabel prosedural $conn dengan pemanggilan method OOP dari objek $db serta membaca hasil baris menggunakan gaya objek $qCount->fetch_assoc()
-
-C. Pembaharuan folder views
-
-a. header.php
-
-![deskripsi](media/18.png)
-
-Menambahkan menu baru yang dipakai untuk menyimpan latihan 1,2, dan 3
+![gambar](media/1.png)
 
 Hasil:
 
-![deskripsi](media/19.png)
+![gambar](media/2.png)
 
-b. footer.php
+### 2. Perluas modules/oop/Database.php
 
-![deskripsi](media/20.png)
+Membahkan password_hash dan role pada $allowedColumns['users']
 
-Memperbaharui tulisan footer dengan mempertahankan date (year)
+![gambar](media/3.png)
 
-Hasil:
+Menambahkan method findUserByEmail() dan registerUser()
 
-![deskripsi](media/21.png)
+![gambar](media/4.png)
 
-c. style.css
+### 3. Membuat Class modules/oop/Auth.php
 
-![deskripsi](media/22.png)
+Class ini mengasumsikan session_start() sudah dijalankan di index.php, tidak pernah menyimpan password_hash ke session, dan menangani penghapusan cookie session saat logout.
 
-- .input input[type="date"] & .input input[type="file"]
-  Menyamakan tampilan kolom tanggal dan unggah berkas dengan input teks agar konsisten dengan variabel warna tema --border dan –surface
+![gambar](media/5.png)
 
-- .choice-group & .choice-item
-  Mengatur tata letak pilihan radio dan checkbox secara sejajar (flex) dengan jarak yang proporsional.
+### 4. Memperbarui index.php
 
-### Latihan 2
-Pengembangan Class Form Dinamis
+Memuat Auth.php, mendaftarkan seluruh rute auth dan admin/kelola ke whitelist, serta melindungi rute perubahan data (barang/\*, kategori/tambah, kategori/ubah, auth, admin/kelola).
 
-A. Form.php
+![gambar](media/6.png)
 
-![deskripsi](media/23.png)
+Memuat seluruh logika lama (definisi ROOT_PATH, BASE_URL, semua rute lama, parsing URL, hingga render layout) sekaligus menambahkan Auth.php, rute autentikasi, proteksi Auth::requireLogin(), dan menghapus duplikasi ob_end_flush().
 
-Dukungan date & required pada Form.php
-Array $allowed menyertakan tipe date, sementara parameter $required = true otomatis menyisipkan atribut HTML required pada elemen input saat displayForm() dijalankan.
+Inisialisasi Awal (ob_start() & session_start()): Diletakkan di baris paling atas sebelum ada output HTML. Ini wajib agar PHP bisa membaca/menulis session dan melakukan header('Location: ...') tanpa error "Headers already sent".
 
-![deskripsi](media/24.png)
+### 5. Perubahan pada helpers/functions.php
 
-![deskripsi](media/25.png)
+Mengubah isi isLoggedIn() menjadi return Auth::check(); agar views/dashboard.php tetap sinkron dengan class Auth.)
 
-Nilai Default & checkbox Multi-Nilai
-Parameter $value mengisi nilai bawaan pada select ('Islam'), textarea ('Cikarang Pusat...'), dan date ('2003-05-15'). Pada tipe checkbox, atribut name diberi akhiran [] (name="hobi[]") agar browser dapat mengirim banyak pilihan sekaligus dalam bentuk array PHP.
+![gambar](media/7.png)
 
-B. latihan.php
+### 6. Buat Modul Registrasi modules/auth/register.php
 
-![deskripsi](media/26.png)
+Menggunakan HTML native (type="email", required, minlength="6"), validasi server-side, dan password_hash() dengan PASSWORD_DEFAULT.
 
-![deskripsi](media/27.png)
+![gambar](media/8.png)
 
-- Dukungan date & required pada Form.php
-  Array $allowed menyertakan tipe date, sementara parameter $required = true otomatis menyisipkan atribut HTML required pada elemen input saat displayForm() dijalankan.
+Hashing Password: Sebelum masuk database, password di-hash menggunakan password_hash($password, PASSWORD_DEFAULT) (menghasilkan hash satu arah dengan salt acak). Password asli tidak pernah disimpan.
 
-- Nilai Default & checkbox Multi-Nilai
-  Parameter $value mengisi nilai bawaan pada select ('Islam'), textarea ('Cikarang Pusat...'), dan date ('2003-05-15'). Pada tipe checkbox, atribut name diberi akhiran [] (name="hobi[]") agar browser dapat mengirim banyak pilihan sekaligus dalam bentuk array PHP.
+### 7. Membuat Modul Login modules/auth/login.php
 
-### Latihan 3
-Class Database & Prepared Statement
+Mengambil user berdasarkan email, memverifikasi password dengan password_verify(), dan menampilkan pesan error umum agar tidak membocorkan keberadaan email.
 
-A. database.php
+![gambar](media/9.png)
 
-![deskripsi](media/28.png)
+Penyimpanan Sesi Aman: Saat berhasil, Auth::login($user) menjalankan session_regenerate_id(true) (mencegah session fixation) dan hanya menyimpan id, nama, email, role, dan login_at ke $\_SESSION['user']—tanpa pernah menyimpan password atau password_hash.
 
-B. Database.php
+### 8. Membuat Dashboard modules/auth/IndexAuth.php
 
-![deskripsi](media/29.png)
+![gambar](media/10.png)
 
-Koneksi via Constructor (__construct)
-Saat $db = new Database() dipanggil, constructor memuat kredensial dari config/database.php yang terhubung ke database latihan1 dan melempar RuntimeException apabila koneksi gagal.
+Mengambil data sesi aktif lewat Auth::user() dan menampilkannya dengan e() (escaping anti-XSS)
 
-![deskripsi](media/30.png)
+Menampilkan tombol pintasan ke admin/kelola hanya jika Auth::role() === 'admin'.
 
-Operasi getAllUsers(), insertUser(), dan deleteUser()
-Ketiga method membungkus operasi pembacaan, penambahan, dan penghapusan data pada tabel users menggunakan $this->conn->prepare() dan bind_param().
+### 9. Membuat fitur logout modules/auth/logout/php
 
-C. latihan.php
+![gambar](media/11.png)
 
-![deskripsi](media/31.png)
+Memanggil Auth::logout() yang mengosongkan $\_SESSION = [], menghapus cookie PHPSESSID di browser dengan mengatur waktu kedaluwarsa ke masa lalu (time() - 42000), lalu memanggil session_destroy().
 
-- Deteksi & Sanitasi Parameter ID (isset($_GET['delete_user']) & (int))
-  Memeriksa keberadaan parameter delete_user pada URL saat tombol hapus diklik, lalu mengonversi nilainya menjadi tipe bilangan bulat (int) agar hanya ID angka valid yang diteruskan ke database.
+### 10. Menyesuaikan side bar views/sidebar.php
 
-- Eksekusi Hapus via Objek Database ($db->deleteUser($delId))
-  Memvalidasi bahwa $delId > 0, kemudian memanggil method deleteUser() pada instance $db untuk menghapus baris data di tabel users menggunakan MySQLi Prepared Statement.
+Menampilkan menu secara dinamis sesuai status login (Auth::check()) dan role (Auth::role()).
 
-- Notifikasi & Pola PRG (setFlash() & header())
-  Menyimpan pesan konfirmasi sukses atau gagal ke dalam $_SESSION, lalu mengalihkan halaman kembali ke rute oop diikuti exit; agar aksi penghapusan tidak tereksekusi ulang ketika browser di-refresh.
+![gambar](media/12.png)
 
-![deskripsi](media/32.png)
+Jika Belum Login (else): Hanya menampilkan menu Login dan Register.
 
-- Filter Metode & Identitas Form ($_SERVER['REQUEST_METHOD'] === 'POST' & form_type === 'user_db')
-  Memastikan blok pemrosesan hanya berjalan ketika formulir simpan user dikirim melalui metode POST, sehingga tidak tertukar dengan pengiriman data milik form Latihan 2 di halaman yang sama.
+Jika Sudah Login (Auth::check()): Menampilkan menu Dashboard Auth dan Logout (Nama User). Jika Auth::role() === 'admin', menu Kelola Admin ikut ditampilkan.
 
-- Sanitasi & Validasi Server-Side (trim() & validasiEmail())
-  Menghapus spasi kosong di awal dan akhir input nama_user serta email_user, lalu memeriksa kelengkapan nama dan keabsahan format alamat email sebelum data dikirim ke database.
+### 11. Membuat role khusus admin modules/auth/admin_kelola.php
 
-- Penyimpanan Aman & Penanganan Galat (try ... catch (Throwable $e))
-  Menyimpan data baru melalui $db->insertUser($namaUser, $emailUser) dengan parameter terikat. Blok catch menangkap pengecualian (exception) dari database—seperti pelanggaran aturan UNIQUE KEY ketika email sudah terdaftar—dan menampilkannya sebagai pesan kesalahan setFlash('error', ...) tanpa memunculkan Fatal Error.
+![gambar](media/13.png)
 
-### Refactoring Modul CRUD Barang ke OOP
+Penolakan Akses: Jika pengguna yang login berstatus user, server mengembalikan status HTTP 403 Forbidden, memasang pesan error lewat setFlash(), dan mengarahkannya kembali ke /auth.
 
-A. modules/barang/list.php
+## C. Pengujian
 
-![deskripsi](media/33.png)
+### 1. Akses /auth/register
 
-$db = new Database(); dan $barang = $db->getAll('data_barang', 'id_barang DESC');
-Mengambil seluruh baris data barang terurut dari ID terbaru dalam bentuk array asosiatif tanpa menulis kueri SQL mentah di file tampilan.
+![gambar](media/14.png)
 
-![deskripsi](media/34.png)
+### 2. Registrasi data kosong/email tidak valid
 
-foreach ($barang as $row)
-Melakukan perulangan array hasil method getAll() serta tetap memanfaatkan helper ringkasTeks(), formatRupiah(), dan hitungDiskon().
+Dengan menambahkan novalidate sementara di browser melalui inspect element (dev tools), seluruh aturan HTML5 dinonaktifkan untuk sekali pengujian, sehingga data kosong atau email asal-asalan langsung dikirim ke PHP dan ditolak oleh alert merah dari server.
 
-B. modules/barang/add.php
+![gambar](media/15.png)
 
-![deskripsi](media/35.png)
+hasil: menggunakan novalidate untuk menonaktifkan HTML5
 
-$db->insert('data_barang', [...])
-Menyimpan data barang baru melalui prepared statement tanpa perlu melakukan mysqli_real_escape_string() secara manual karena seluruh nilai dikirim sebagai parameter terikat.
+![gambar](media/16.png)
 
-![deskripsi](media/36.png)
+hasil: tanpa mengubah html di inspect
 
-$form = new Form('barang/add', 'Simpan', 'barang', 'Batal') & $form->displayForm()
-Membangun dan menampilkan seluruh elemen input tambah barang secara dinamis menggunakan class Form.
+![gambar](media/17.png)
 
-C. modules/barang/edit.php
+### 3. Password kurang dari 8 karakter
 
-![deskripsi](media/37.png)
+Dengan mengisi 2 karakter, diminta menambahkan teks 6 karakter atau lebih
 
-$data = $db->getById('data_barang', 'id_barang', $id);
-Mengambil satu rekaman data lama secara aman menggunakan prepared statement berdasarkan id_barang dari clean URL.
+![gambar](media/18.png)
 
-![deskripsi](media/38.png)
+### 4. Email sudah digunakan
 
-$form->addField(..., $data['nama'], ...) dan $form->addHidden('id', ...)
-Mengisi nilai awal setiap field formulir ubah data langsung melalui argumen $value pada objek Form serta menyisipkan input tersembunyi id.
+![gambar](media/19.png)
 
-![deskripsi](media/39.png)
+### 5. Registrasi Valid
 
-$db->update('data_barang', $updateData, 'id_barang', $id)
-Memperbarui kolom yang berubah (termasuk kolom gambar hanya apabila pengguna mengunggah berkas gambar baru).
+perhatikan password
 
-D. modules/barang/delete.php
+![gambar](media/20.png)
 
-![deskripsi](media/40.png)
+hasil: myphpadmin
+membuktikan hash telah berhasil
 
-$row = $db->getById('data_barang', 'id_barang', $id);
-Mengambil nama file gambar lama terlebih dahulu sebelum rekaman dihapus dari database agar file fisik pada assets/gambar/ ikut dibersihkan dengan unlink().
+![gambar](media/21.png)
 
-![deskripsi](media/41.png)
+### 6. Login password salah
 
-$db->delete('data_barang', 'id_barang', $id)
-Menghapus baris data dari tabel data_barang secara aman menggunakan prepared statement dan mengembalikan true apabila baris benar-benar terhapus.
+![gambar](media/22.png)
 
-### Pengujian CRUD, navigasi, dan penanganan halaman tidak ditemukan
+### 7. Login password benar
 
-1. Pengujian Navigasi dan Pembatasan Akses
+![gambar](media/23.png)
 
-![deskripsi](media/42.png)
+### 8. Akses dashboard tanpa login
 
-Tidak ada tampilan url index.php pada home, data barang, latihan OOP, profil, kontak.
+![gambar](media/24.png)
 
-![deskripsi](media/43.png)
+Dikembalikan ke halaman login
 
-Jika mengakses http://localhost/Lab10Web/barang tanpa login, maka akan muncul notifikasi yang kemudian diarahkan ke http://localhost/Lab10Web/login
+![gambar](media/25.png)
 
-![deskripsi](media/44.png)
+### 9. Refresh Dashboard
 
-Setelah login, maka akan masuk ke http://localhost/Lab10Web/barang
+Tetap stay di auth meski di refresh berulang kali
 
-2. CRUD
+![gambar](media/26.png)
 
-a. Read
+### 10. logout lalu akses dashboard
 
-![deskripsi](media/45.png)
-gambar, nama barang, kategori, promo, harga jual, harga beli, stok, dan aksi dapat dilihat dengan normal.
+Klik Logout, lalu ketik manual /auth di address bar.
+Akses dibatasi (dalam kondisi tidak di refresh setelah logout)
 
-b. Create
+![gambar](media/27.png)
 
-![deskripsi](media/46.png)
-Bisa menambahkan gambar, nama, kategori, harga jual, harga harga promo, harga beli, stok, dan aksi.
+### 11. Akses route tak terdaftar
 
-c. Update
+![gambar](media/28.png)
 
-![deskripsi](media/47.png)
-Tampilan berubah sesuai kemauan.
+### 12. Role user membuka route admin
 
-d. Delete
+Kondisi jika login dengan role admin.
+Ada menu tambahan pada sidebar yaitu kelola admin
 
-![deskripsi](media/48.png)
-Axioo Hype 7 dapat terhapus dan ada notifikasi pada bagian atas.
+![gambar](media/29.png)
 
-3. Pengujian Halaman Tidak Ditemukan
+hasil: jika login tanpa login menggunakan akun admin
+Akan dibatasi dan kembali ke panel login
 
-![deskripsi](media/49.png)
-saat memasukkan http://localhost/Lab10Web/index menampilkan Halaman Tidak Ditemukan.
+![gambar](media/30.png)
 
-### Pengayaan
+### 13. Kendala beserta solusi
 
-Sebelum mengerjakan, buat table baru terlebih dahulu
+a. Validasi HTML5 Browser Menghalangi Pengujian Validasi Server-Side
 
-![deskripsi](media/50.png)
-Hasil:
+- Kendala: Saat menguji skenario registrasi data kosong dan email tidak valid, atribut HTML native (required dan type="email") langsung memblokir pengiriman form di sisi browser sebelum request sempat diproses oleh server PHP.
+- Solusi: Menambahkan atribut novalidate sementara pada tag <form> melalui Inspect Element (DevTools) browser tanpa mengubah kode program asli. Dengan demikian, data tetap terkirim dan dapat dibuktikan bahwa validasi server-side PHP menolak input tidak valid tersebut.
 
-![deskripsi](media/51.png)
+b. Status HTTP 403 Forbidden Tertimpa Menjadi 302 Redirect
 
-A. Pengembangan class
+- Kendala: Pemanggilan http_response_code(403) yang diikuti langsung oleh header('Location: ...') di dalam Auth::requireRole() membuat server mengganti kode status respons menjadi 302 (redirect), sehingga tidak sesuai dengan skenario uji penolakan 403.
+- Solusi: Menghapus redirect saat role tidak sesuai di Auth::requireRole(), mempertahankan http_response_code(403), lalu langsung menampilkan pesan halaman error 403 Forbidden beserta views/footer.php dan menghentikan eksekusi skrip dengan exit.
 
-![deskripsi](media/52.png)
+## D.Pertanyaan
 
-buat file modules/oop/Produk.php
+### 1. Perbedaan Autentikasi dan Otorisasi
 
-- Enkapsulasi (private string $kode, private int $harga, dll.)
-  Kata kunci private membatasi hak akses keempat property agar hanya dapat dibaca atau diubah dari dalam class Produk sendiri, sehingga nilai harga maupun stok tidak bisa dimanipulasi sembarangan dari luar class.
+- Autentikasi (Authentication): Proses memverifikasi identitas pengguna ("siapa Anda?"), misalnya dengan memeriksa kecocokan email dan password saat login.
+- Otorisasi (Authorization): Proses menentukan hak akses atau izin yang dimiliki pengguna setelah teridentifikasi ("apa yang boleh Anda lakukan?"), misalnya memeriksa apakah akun memiliki role admin sebelum mengizinkan akses ke halaman /admin/kelola.
 
-- Constructor (public function __construct(...))
-  Magic method yang otomatis dieksekusi saat objek dibuat dengan operator new Produk(...). Fungsi max(0, ...) memastikan nilai awal $harga dan $stok tidak pernah bernilai negatif.
+### 2. Alasan Password Tidak Boleh Disimpan sebagai Teks Biasa (Plaintext)
 
-- Mutator Method (ubahHarga() dan tambahStok())
-  Bertindak sebagai gerbang terkontrol untuk memodifikasi property internal. Operator penugasan gabungan $this->stok += $jumlah menambahkan jumlah stok baru ke stok yang sudah ada, dengan syarat $jumlah > 0.
+- Jika database bocor (akibat SQL Injection, kebocoran file backup, atau penyalahgunaan akses internal), penyerang dapat langsung membaca seluruh password pengguna.
+- Menimbulkan risiko credential stuffing: banyak pengguna memakai password yang sama di berbagai layanan lain (email, media sosial, atau perbankan), sehingga kebocoran satu aplikasi membahayakan akun mereka di tempat lain.
 
-![deskripsi](media/53.png)
+### 3. Perbedaan password_hash() dan password_verify()
 
+- password_hash(): Digunakan saat registrasi atau mengubah password untuk mengubah password teks biasa menjadi string hash satu arah yang dilengkapi salt acak (misalnya Bcrypt/Argon2 melalui PASSWORD_DEFAULT).
+- password_verify(): Digunakan saat login untuk mencocokkan password input pengguna dengan string hash yang tersimpan di database, lalu mengembalikan nilai boolean (true jika cocok, false jika tidak).
 
-Accessor Method (tampilkanInfo(): array)
-Mengembalikan informasi objek dalam bentuk array asosiatif dan memformat nominal $this->harga ke format ribuan Rupiah menggunakan number_format().
+### 4. Fungsi session_start() dan Alasan Dipanggil Sebelum Output
 
-B. Pengayaan C (Database)
-Perbarui modules/oop/Database.php
+- Fungsi: Memulai sesi baru atau melanjutkan sesi yang sudah ada dengan memeriksa/membuat Session ID (melalui cookie PHPSESSID) dan memuat datanya ke superglobal $\_SESSION.
+- Alasan sebelum output: Pengiriman cookie sesi dilakukan melalui HTTP response header. Jika sudah ada output ke browser (seperti tag HTML, echo, atau spasi sebelum <?php), header HTTP sudah telanjur dikirim sehingga session_start() akan gagal dan memicu error "Headers already sent".
 
-![deskripsi](media/54.png)
+### 5. Alasan session_regenerate_id(true) Dipanggil Setelah Login
 
-Pembaruan Array Whitelist ($allowedTables & $allowedColumns)
-Method validateIdentifier() di dalam Database.php memeriksa setiap nama tabel dan kolom sebelum kueri dijalankan. Penambahan 'artikel' dan 'kategori' ke daftar whitelist mengizinkan kedua tabel tersebut diproses oleh method generik getAll(), getById(), insert(), update(), dan delete().
+- Untuk mencegah serangan Session Fixation, di mana penyerang mencoba memaksa pengguna memakai Session ID yang sudah diketahui penyerang sebelum login.
+- Dengan mengganti Session ID baru setelah autentikasi berhasil, Session ID lama tidak lagi berlaku, dan parameter true memastikan file sesi lama langsung dihapus dari server
 
-![deskripsi](media/55.png)
+### 6. Data yang Layak Disimpan ke Session
 
-getAllArtikel(): array
-Mengambil seluruh rekaman dari tabel artikel dengan memanggil $this->getAll('artikel', 'id DESC'). Hasilnya dikembalikan dalam bentuk array asosiatif yang sudah terurut dari id terbaru ke terlama.
+- Hanya data identitas minimal dan non-sensitif yang diperlukan lintas halaman, seperti id pengguna, nama, email, role, dan waktu login (login_at).
+- Data sensitif seperti password atau password_hash, serta data berukuran besar, tidak boleh disimpan di dalam session.
 
-C. Pengayaan A, B, C
-Dibuat dalam satu file yaitu pengayaan.php
-Bagian A ada di class produk
-Bagian B ada di Form Artikel dan Validasi
-Bagian C ada di database CRUD Artikel
+### 7. Alasan Route Dashboard Harus Diperiksa di Sisi Server
 
-Pengayaan A
+- Protokol HTTP bersifat stateless dan pengguna dapat mengetik URL dashboard (/auth atau /barang) secara langsung di address bar browser.
+- Pemeriksaan di sisi server (melalui router dan Auth::requireLogin()) memastikan akses benar-benar ditolak dan dialihkan ke halaman /login sebelum konten halaman dirender.
 
-![deskripsi](media/56.png)
+### 8. Perbedaan Menyembunyikan Menu dan Membatasi Akses Route
 
-![deskripsi](media/57.png)
+- Menyembunyikan menu (misalnya dengan kondisi Auth::check() atau Auth::role() di sidebar.php) hanya merupakan pengaturan tampilan (UI/UX) agar navigasi rapi; halaman tetap bisa dibuka jika pengguna mengetik URL-nya secara langsung.
+- Membatasi akses route (di index.php dan Auth::requireRole()) adalah mekanisme keamanan sesungguhnya di sisi server yang memblokir permintaan tidak sah dengan redirect ke /login atau mengembalikan status HTTP 403 Forbidden.
 
-Instansiasi $produk1, $produk2, dan pemanggilan method
+### 9. Alasan Role Tidak Boleh Dipilih Bebas Saat Registrasi Publik
 
-Pengayaan B (Form Artikel dan Validasi)
+- Untuk mencegah celah Privilege Escalation (eskalasi hak akses). Jika form registrasi menyediakan pilihan admin atau menerima nilai role dari input pengguna ($\_POST), siapa pun dapat mendaftar sebagai administrator dan mengambil alih sistem.
+- Role akun baru wajib ditetapkan secara tetap di sisi server ($role = 'user'), sedangkan penetapan admin hanya dilakukan melalui database atau oleh admin yang berwenang.
 
-![deskripsi](media/58.png)
+### 10. Alur Login Hingga Dashboard Ditampilkan
 
-- $errorArtikel = '';
-  Menyiapkan variabel string kosong untuk menampung pesan kesalahan apabila validasi server-side gagal.
-
-- $editId = isset($_GET['edit_artikel']) ? (int) $_GET['edit_artikel'] : 0;
-  Menggunakan operator ternary dan integer casting (int) untuk membaca parameter edit_artikel dari URL secara aman; bernilai 0 saat mode tambah data baru dan bernilai ID artikel saat mode ubah data.
-
-- $oldArtikel = [ ... ];
-  Array asosiatif yang menyimpan nilai bawaan (default) untuk setiap kolom formulir (judul, kategori, status, tag, dan isi). Pada bagian validasi POST, array ini akan ditimpa ulang oleh input pengguna agar data yang sudah diketik tidak hilang ketika terjadi kesalahan validasi (sticky form).
-
-![deskripsi](media/59.png)
-
-- Instansiasi Objek (new Form(...))
-  Membuat objek $formArtikel yang mengarahkan aksi pengiriman (submit) ke rute 'pengayaan' dengan label tombol dinamis ($labelTombol) serta tautan pembatalan ($urlBatal) saat mode ubah data aktif.
-
-Pengayaan C (database CRUD Artikel)
-
-![deskripsi](media/60.png)
-
-- Deteksi & Sanitasi Parameter (isset($_GET['delete_artikel']) & (int))
-  Memeriksa apakah parameter delete_artikel dikirim melalui URL ketika tombol Hapus diklik, lalu mengonversi nilainya menjadi bilangan bulat (int) agar input selain angka tidak diproses.
-
-- Validasi ID & Eksekusi Hapus ($delId > 0 && $db->deleteArtikel($delId))
-  Menggunakan operator logika && untuk memastikan $delId bernilai positif sebelum menjalankan method deleteArtikel() yang menghapus baris data menggunakan parameter terikat (bind_param)
-
-- Notifikasi Umpan Balik (setFlash(...))
-  Menyimpan pesan konfirmasi sukses ('success') ke dalam $_SESSION apabila baris di database benar-benar terhapus, atau pesan kesalahan ('error') apabila proses gagal.
-
-![deskripsi](media/61.png)
-
-- Kondisi Pembaruan Data ($db->updateArtikel($postId, $payload))
-  Jika $postId > 0 (pengguna sedang berada dalam mode ubah data), objek $db memanggil method updateArtikel() untuk memperbarui kolom artikel pada baris dengan ID yang sesuai.
-
-D. Pengayaan D
-Membuat folder baru pada modules dengan path modules/kategori/index.php, tambah.php, dan ubah.php
-
-1. index.php
-
-![deskripsi](media/62.png)
-
-$db->getAll('kategori', 'id DESC')
-Mengambil seluruh rekaman dari tabel kategori secara terurut dari ID terbesar ke terkecil dalam bentuk array asosiatif.
-
-![deskripsi](media/63.png)
-
-foreach ($kategori as $row)
-Melakukan perulangan untuk merender setiap baris data ke elemen `<tr>` dan `<td>`, serta menyisipkan ID ke tautan clean URL kategori/ubah/{id} yang output-nya dilindungi fungsi escaping e().
-
-2. tambah.php
-
-![deskripsi](media/64.png)
-
-- Validasi & Penyimpanan ($db->insert('kategori', ...))
-  Memeriksa apakah tombol submit telah ditekan, memastikan $namaKategori tidak kosong setelah dibersihkan dengan trim(), lalu menyisipkan data ke tabel kategori menggunakan prepared statement dan mengalihkan halaman ke daftar kategori melalui pola Post-Redirect-Get (PRG).
-
-![deskripsi](media/65.png)
-
-- Instansiasi Form (new Form(...))
-  Membangun formulir tambah kategori secara dinamis dengan method chaining addField() untuk kolom nama_kategori (required = true) dan keterangan (textarea).
-
-3. ubah.php
-
-![deskripsi](media/66.png)
-
-- Pengambilan Data Lama ($db->getById('kategori', 'id', $id))
-  Membaca parameter $_GET['id'] yang dipetakan oleh router index.php dari URL bertingkat (misalnya kategori/ubah/1), lalu mengambil satu baris data lama. Jika data tidak ditemukan (!$data), sistem langsung mengembalikan pengguna ke /kategori dengan pesan galat.
-
-![deskripsi](media/67.png)
-
-- Instansiasi Objek Form ($form = new Form(...))
-  Membuat instance baru dari class Form dengan empat parameter konfigurasi: 'kategori/ubah' sebagai rute tujuan POST (action), 'Simpan' sebagai teks tombol submit, 'kategori' sebagai rute pengalihan saat dibatalkan, dan 'Batal' sebagai label tombol batal.
-
-- Method Chaining (->addField(...))
-  Memanggil method addField() secara berantai (fluent interface) untuk menyusun elemen input secara ringkas tanpa mengulang variabel $form. Baris pertama membentuk `<input type="text">` untuk kolom nama_kategori yang wajib diisi (true), sedangkan baris kedua membentuk `<textarea>` untuk kolom keterangan yang bersifat opsional (false).
-
-- Penyisipan Kunci Utama Tersembunyi (->addHidden('id', (int) $data['id']))
-  Menghasilkan elemen `<input type="hidden" name="id">` yang nilainya dipastikan bertipe bilangan bulat melalui integer casting (int). Secara logika program, hidden input ini membawa identitas id saat formulir dikirim agar blok pemrosesan POST mengetahui baris mana yang harus diperbarui pada tabel kategori.
-
-E. Pengayaan D Whitelist Router (index.php) dan Menu Navigasi (view/header.php)
-
-A. index.php
-
-![deskripsi](media/68.png)
-
-Menambahkan routes baru
-
-![deskripsi](media/69.png)
-
-Menambah segment baru
-
-# C. Review Akhir
-
-A. Penambahan Side Bar
-
-![deskripsi](media/70.png)
-
-B. Home
-
-![deskripsi](media/71.png)
-
-Fitur Kelola Data Barang akan berpindah ke Data Barang saat diklik
-Uji Latihan OOP akan berpindah ke Latihan OOP
-
-C. Data Barang
-
-![deskripsi](media/72.png)
-
-Fitur Tambah Barang
-
-![deskripsi](media/73.png)
-
-Jika gagal menambah barang
-
-![deskripsi](media/74.png)
-
-Jika berhasil menambah barang
-ada notifikasi berhasil dan data barang langsung terupdate
-
-![deskripsi](media/75.png)
-
-Fitur Ubah
-
-![deskripsi](media/76.png)
-
-Fitur Hapus
-ada notifikasi terhapus dan barang sudah hilang pada data barang
-
-![deskripsi](media/77.png)
-
-D. Kategori
-
-![deskripsi](media/78.png)
-
-Ubah
-adanya notifikasi saat berubah
-
-![deskripsi](media/79.png)
-
-E. OOP
-
-![deskripsi](media/80.png)
-
-Scroll ke bawah untuk latihan 2
-
-![deskripsi](media/81.png)
-
-Hasil:
-
-![deskripsi](media/82.png)
-
-Scroll kembali untuk latihan 3
-
-![deskripsi](media/83.png)
-
-Hasil: jika tidak sesuai format email
-
-![deskripsi](media/84.png)
-
-Hasil: jika sesuai format
-
-![deskripsi](media/85.png)
-
-F. Pengayaan
-
-![deskripsi](media/86.png)
-
-Scroll ke bawah
-
-![deskripsi](media/87.png)
-
-Hasil: jika menyimpan artikel
-
-![deskripsi](media/88.png)
-
-G. Untuk Profil dan Kontak Tidak ada Perubahan
-
-## Pertanyaan dan Pemahaman
-
-1. Perbedaan class dan object dengan contoh
-   - Class adalah cetak biru (blueprint) atau rancangan yang mendefinisikan struktur data (properties/atribut) dan perilaku (methods/fungsi). Class belum mengalokasikan memori untuk data instance tertentu.
-   - Object adalah wujud nyata (instance) yang dibuat dari class menggunakan kata kunci new, sehingga memiliki nilai property sendiri di memori.
-
-   contoh:
-
-```php
-class Mobil {
-    public string $warna;
-
-    public function jalan(): string {
-        return "Mobil berwarna {$this->warna} sedang melaju.";
-    }
-}
-
-$mobil1 = new Mobil(); // Object pertama
-$mobil1->warna = "Merah";
-$mobil2 = new Mobil(); // Object kedua
-$mobil2->warna = "Hitam";
-```
-
-2. Fungsi constructor dan kapan __construct() dijalankan
-   - Fungsi: Menyiapkan keadaan awal (initialization) objek saat dibuat—seperti mengisi nilai property awal, membuka koneksi, atau menyuntikkan dependensi/konfigurasi agar objek siap dipakai.
-   - Waktu eksekusi: Otomatis dijalankan oleh PHP tepat pada saat objek diinstansiasi dengan new NamaClass(...), sebelum pemanggilan method lain pada objek tersebut.
-
-3. Perbedaan public, private, dan protected
-
-   | Modifier | Dalam class itu sendiri | Di child class | Dari luar class |
-   | :--- | :--- | :--- | :--- |
-   | public | Bisa diakses | Bisa diakses | Bisa diakses |
-   | protected | Bisa diakses | Bisa diakses | Tidak bisa diakses |
-   | private | Bisa diakses | Tidak bisa diakses | Tidak bisa diakses |
-
-4. Fungsi $this di dalam method class
-   $this adalah pseudo-variabel yang merujuk pada instance objek aktif yang sedang memanggil method tersebut. Fungsinya untuk mengakses property atau method milik objek yang bersangkutan dan membedakannya dari variabel lokal atau parameter method.
-
-5. Mengapa class library tidak langsung menghasilkan halaman ketika file class dibuka?
-   Karena file library hanya berisi definisi struktur dan logika yang siap pakai, bukan kode eksekusi tampilan yang langsung dipicu saat file dimuat. Agar menghasilkan output atau halaman, class tersebut harus di-new menjadi objek dan method-nya dipanggil sesuai kebutuhan alur aplikasi (misalnya di controller atau module). Ini menjaga class tetap reusable, modular, dan terpisah dari rendering halaman.
-
-6. Alur penggunaan class Form dari membuat object hingga menampilkan form
-   - Memuat definisi class: Pastikan file Form.php sudah dimuat (misalnya lewat require_once atau autoloader).
-   - Instansiasi object: Buat objek dengan new Form(...), misalnya sambil menentukan action URL dan method HTTP (POST/GET).
-   - Menambahkan elemen input: Panggil method pembangun field berulang kali (misalnya addInput(...), addSelect(...), addTextarea(...), addSubmit(...)) untuk menyusun atribut seperti name, type, label, atau nilai bawaan.
-   - Merender/menampilkan form: Panggil method render (atau echo $form jika mengimplementasikan __toString()) untuk menghasilkan string HTML `<form>...</form>` ke output halaman.
-
-7. Tanggung jawab class Database
-   - Mengelola koneksi ke database (misalnya menggunakan PDO atau MySQLi) secara terpusat.
-   - Menyediakan antarmuka eksekusi kueri yang aman (terutama prepared statement dengan parameter terikat) untuk operasi baca/tulis data.
-   - Mengambil hasil kueri (fetch baris/kolom), mengembalikan last insert ID atau jumlah baris terdampak, serta menangani error koneksi/kueri secara konsisten.
-
-8. Mengapa konfigurasi koneksi dipisahkan dari class Database?
-   - Keamanan & lingkungan berbeda: Kredensial (host, dbname, username, password) berbeda antara lingkungan development, staging, dan production, sehingga lebih aman disimpan di file konfigurasi/environment terpisah (dan tidak di-hardcode di dalam class).
-   - Kemudahan pemeliharaan & reusability: Jika kredensial atau parameter koneksi berubah, cukup ubah file konfigurasi tanpa menyentuh logika inti class Database. Class Database juga lebih mudah dipakai ulang atau diuji dengan konfigurasi berbeda.
-
-9. Perbedaan module dan template
-   - Module adalah unit fitur atau domain fungsional aplikasi (misalnya user, produk, laporan) yang menggabungkan logika pemrosesan data, aturan bisnis, dan tampilan khusus fitur tersebut.
-   - Template adalah kerangka tata letak (layout) atau komponen antarmuka visual umum (seperti header, navbar, sidebar, footer) yang membungkus konten agar konsisten di seluruh halaman.
-
-10. Fungsi index.php sebagai front controller
-    index.php bertindak sebagai satu pintu masuk tunggal untuk setiap request HTTP ke aplikasi. Tugas utamanya:
-    - Memuat konfigurasi, autoloader/library, dan router
-    - Menangani cross-cutting concern terpusat (seperti session, header keamanan, atau penanganan error global).
-    - Meneruskan request ke route/module yang sesuai sehingga tidak ada file script internal yang tersebar dan dipanggil langsung secara sembarangan.
-
-11. Bagaimana .htaccess meneruskan URL ke index.php?
-    Pada server Apache dengan mod_rewrite, .htaccess menggunakan aturan RewriteEngine On, RewriteCond, dan RewriteRule untuk memeriksa apakah URL yang diminta bukan file atau direktori fisik yang ada (!-f dan !-d). Jika bukan file/folder nyata, seluruh path URL dialihkan secara internal (rewrite) ke index.php (sering kali menyertakan parameter query seperti index.php?url=$1), sementara di sisi browser alamat URL tetap terlihat bersih.
-
-12. Mengapa router perlu whitelist route?
-    - Keamanan (access control & path traversal): Mencegah pengguna mengakses module, aksi, atau file internal yang tidak dimaksudkan untuk terekspos lewat URL.
-    - Validasi & kejelasan kontrak: Memastikan hanya jalur dan method HTTP yang memang terdaftar dan didukung yang diproses; request di luar daftar dapat ditolak secara konsisten dengan respons 404 Not Found atau 405 Method Not Allowed
-
-13. Risiko SQL injection dan peran prepared statement
-    - Risiko SQL injection: Terjadi ketika input pengguna digabungkan langsung (concatenation) ke dalam string kueri SQL. Penyerang dapat menyisipkan sintaks SQL berbahaya untuk memanipulasi logika kueri—seperti melewati autentikasi, membaca data sensitif, mengubah/menghapus data, atau mengeksekusi perintah lanjutan tergantung hak akses akun database.
-    - Cara prepared statement menguranginya: Kueri SQL dengan placeholder (? atau :nama) dikirim dan dikompilasi (parse) terlebih dahulu oleh database, lalu nilai parameter dikirim secara terpisah. Dengan begitu, input pengguna diperlakukan murni sebagai data literal, bukan bagian dari perintah/struktur SQL yang dapat dieksekusi.
-
-14. Alur request browser hingga konten module ditampilkan
-    - Browser mengirim request: Pengguna mengakses URL (misalnya /produk/detail?id=5) melalui method GET atau POST.
-    - Web server & .htaccess: Server menerima request dan mengarahkannya ke index.php (front controller).
-    - Inisialisasi di index.php: Konfigurasi, koneksi database/library, dan router disiapkan.
-    - Pencocokan route: Router membaca URL dan method HTTP, lalu mencocokkannya dengan daftar whitelist route.
-    - Eksekusi module: Router memanggil handler/controller pada module terkait, yang mengambil/mengolah data melalui class Database atau library lain.
-    - Penyusunan & pengiriman respons: Hasil module dimasukkan ke dalam template layout menjadi HTML (atau format lain), lalu dikirim kembali oleh PHP dan web server ke browser untuk dirender.
+- Pengguna mengisi email dan password pada form di /login, lalu mengirimkannya lewat metode POST melalui .htaccess ke index.php.
+- index.php menjalankan session_start(), memuat class Database dan Auth, lalu mengarahkan permintaan ke modules/auth/login.php berdasarkan whitelist rute.
+- login.php memvalidasi input, mencari data pengguna berdasarkan email melalui Database::findUserByEmail(), lalu mencocokkan password input dengan password_hash di database menggunakan password_verify().
+- Jika cocok, Auth::login($user) dipanggil untuk menjalankan session_regenerate_id(true) dan menyimpan data non-sensitif pengguna (id, nama, email, role, login_at) ke $\_SESSION['user'].
+- Sistem menyimpan pesan sukses (setFlash) dan mengalihkan (redirect) browser ke rute /auth.
+- Permintaan /auth masuk kembali ke index.php; karena terdaftar di $protectedRoutes, router memeriksa sesi lewat Auth::requireLogin() yang kini bernilai valid.
+- Router memuat views/header.php, views/sidebar.php (menampilkan menu sesuai status login dan role), modules/auth/indexAuth.php (menampilkan informasi sesi aktif dari Auth::user()), dan views/footer.php ke browser.

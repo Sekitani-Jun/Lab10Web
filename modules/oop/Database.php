@@ -8,7 +8,7 @@ class Database
     private array $allowedTables = ['data_barang', 'users', 'artikel', 'kategori'];
     private array $allowedColumns = [
         'data_barang' => ['id_barang', 'kategori', 'nama', 'gambar', 'harga_beli', 'harga_jual', 'stok'],
-        'users'       => ['id', 'nama', 'email'],
+        'users'       => ['id', 'nama', 'email', 'password_hash', 'role'],
         'artikel'     => ['id', 'judul', 'kategori', 'status', 'tag', 'isi'],
         'kategori'    => ['id', 'nama_kategori', 'keterangan'],
     ];
@@ -190,5 +190,32 @@ class Database
         if (isset($this->conn)) {
             $this->conn->close();
         }
+    }
+    public function findUserByEmail(string $email): ?array
+    {
+        $stmt = $this->conn->prepare(
+            "SELECT id, nama, email, password_hash, role
+             FROM users WHERE email = ? LIMIT 1"
+        );
+        $stmt->bind_param("s", $email);
+        $stmt->execute();
+        $result = $stmt->get_result();
+        $user   = $result ? $result->fetch_assoc() : null;
+        $stmt->close();
+
+        return $user ?: null;
+    }
+    public function registerUser(string $nama, string $email, string $passwordHash): bool
+    {
+        $role = "user";
+        $stmt = $this->conn->prepare(
+            "INSERT INTO users (nama, email, password_hash, role)
+             VALUES (?, ?, ?, ?)"
+        );
+        $stmt->bind_param("ssss", $nama, $email, $passwordHash, $role);
+        $ok = $stmt->execute();
+        $stmt->close();
+
+        return $ok;
     }
 }

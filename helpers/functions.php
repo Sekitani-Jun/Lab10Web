@@ -107,9 +107,9 @@ function showFlash(): string
 }
 
 /**
- * Memeriksa status login pengguna
+ * Memeriksa status login pengguna (sinkron dengan Class Auth)
  */
 function isLoggedIn(): bool
 {
-    return isset($_SESSION['user']) && !empty($_SESSION['user']);
+    return Auth::check();
 }

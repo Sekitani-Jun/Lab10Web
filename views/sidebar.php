@@ -8,10 +8,18 @@
         <a href="pengayaan" class="<?= active_menu($currentRoute, ['pengayaan']); ?>">Pengayaan</a>
         <a href="profil" class="<?= active_menu($currentRoute, ['profil']); ?>">Profil</a>
         <a href="kontak" class="<?= active_menu($currentRoute, ['kontak']); ?>">Kontak</a>
-        <?php if (isLoggedIn()) : ?>
-            <a href="logout" class="nav-logout" onclick="return confirm('Keluar dari sesi login?');">Logout (<?= e($_SESSION['user']['username']); ?>)</a>
+
+        <?php if (Auth::check()) : ?>
+            <a href="auth" class="<?= active_menu($currentRoute, ['auth', 'auth/dashboard']); ?>">Dashboard Auth</a>
+            <?php if (Auth::role() === 'admin') : ?>
+                <a href="admin/kelola" class="<?= active_menu($currentRoute, ['admin/kelola']); ?>">Kelola Admin</a>
+            <?php endif; ?>
+            <a href="logout" class="nav-logout" onclick="return confirm('Keluar dari sesi login?');">
+                Logout (<?= e(Auth::user()['nama']); ?>)
+            </a>
         <?php else : ?>
-            <a href="login" class="<?= active_menu($currentRoute, ['login']); ?>">Login</a>
+            <a href="login" class="<?= active_menu($currentRoute, ['login', 'auth/login']); ?>">Login</a>
+            <a href="register" class="<?= active_menu($currentRoute, ['register', 'auth/register']); ?>">Register</a>
         <?php endif; ?>
     </nav>
 </aside>
